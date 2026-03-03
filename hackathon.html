@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý danh sách phim yêu thích</title>
+</head>
+
+<body>
+    <h1>Favorite Movies Watchlist Manager</h1>
+    <script>
+        let watchList = [
+            { id: "M001", title: "Inception", director: "Christopher Nolan", genre: "Sci-Fi", year: 2010, rating: 8.8 },
+            { id: "M002", title: "Parasite", director: "Bong Joon-ho", genre: "Drama", year: 2019, rating: 8.6 },
+            { id: "M003", title: "The Dark Knight", director: "Christopher Nolan", genre: "Action", year: 2008, rating: 9.0 },
+            { id: "M004", title: "Pulp Fiction", director: "Quentin Tarantino", genre: "Thriller", year: 1994, rating: 8.9 },
+            { id: "M005", title: "The Hangover", director: "Todd Phillips", genre: "Comedy", year: 2009, rating: 7.7 }
+        ];
+
+        const validGenres = ['Action', 'Drama', 'Sci-Fi', 'Comedy', 'Horror', 'Thriller'];
+
+        function addFilm() {
+            let id = prompt("Nhập ID phim (ví dụ: M006):").trim();
+            if (watchList.some(f => f.id === id)) {
+                console.error("ID đã tồn tại, vui lòng chọn ID khác.");
+                return;
+            }
+
+            let title = prompt("Nhập tên phim:").trim();
+            let director = prompt("Nhập đạo diễn:").trim();
+            if (watchList.some(f => f.title.toLowerCase() === title.toLowerCase() && f.director.toLowerCase() === director.toLowerCase())) {
+                console.error("Phim này đã có trong watchlist.");
+                return;
+            }
+
+            let year = parseInt(prompt("Nhập năm phát hành:"));
+            let currentYear = new Date().getFullYear();
+            if (isNaN(year) || year < 1900 || year > currentYear + 5) {
+                console.error(`Năm phát hành phải là số nguyên từ 1900 đến ${currentYear + 5}.`);
+                return;
+            }
+
+            let rating = parseFloat(prompt("Nhập điểm rating (1.0 - 10.0):"));
+            if (isNaN(rating) || rating < 1.0 || rating > 10.0) {
+                console.error("Điểm rating phải là số từ 1.0 đến 10.0.");
+                return;
+            }
+
+            let genre = prompt("Nhập thể loại (Action, Drama, Sci-Fi, Comedy, Horror, Thriller):").trim();
+            if (!validGenres.includes(genre)) {
+                console.error("Thể loại không hợp lệ. Phải là một trong các giá trị: 'Action', 'Drama', 'Sci-Fi', 'Comedy', 'Horror', 'Thriller'.");
+                return;
+            }
+
+            watchList.push({ id, title, director, genre, year, rating });
+            console.log(`Đã thêm phim: ${title} (${year}) vào watchlist!`);
+        }
+
+        function deleteFilm() {
+            let titleToDelete = prompt("Nhập tên phim muốn xóa:").trim();
+            let index = watchList.findIndex(f => f.title.toLowerCase() === titleToDelete.toLowerCase());
+
+            if (index === -1) {
+                console.warn(`Phim ${titleToDelete} không có trong watchlist.`);
+                return;
+            }
+
+            if (confirm(`Bạn có chắc chắn muốn xóa phim "${watchList[index].title}" không?`)) {
+                watchList.splice(index, 1);
+                console.log(`Đã xóa phim ${titleToDelete} thành công!`);
+            } else {
+                console.log("Đã hủy thao tác xóa.");
+            }
+        }
+
+        function displayWatchlist() {
+            console.log("--- DANH SÁCH WATCHLIST ---");
+            console.table(watchList);
+        }
+
+        function updateFilm() {
+            let titleToUpdate = prompt("Nhập tên phim cần cập nhật:").trim();
+            let movie = watchList.find(f => f.title.toLowerCase() === titleToUpdate.toLowerCase());
+
+            if (!movie) {
+                console.error(`Phim ${titleToUpdate} không có trong watchlist!`);
+                return;
+            }
+
+            let newRating = prompt("Nhập rating mới (để trống nếu không đổi):");
+            if (newRating !== "") {
+                newRating = parseFloat(newRating);
+                if (isNaN(newRating) || newRating < 1.0 || newRating > 10.0) {
+                    console.error("Điểm rating không hợp lệ.");
+                } else {
+                    movie.rating = newRating;
+                }
+            }
+
+            let newGenre = prompt("Nhập thể loại mới (để trống nếu không đổi):").trim();
+            if (newGenre !== "") {
+                if (!validGenres.includes(newGenre)) {
+                    console.error("Thể loại không hợp lệ.");
+                } else {
+                    movie.genre = newGenre;
+                }
+            }
+
+            console.log(`Đã cập nhật phim: ${movie.title} (${movie.year})`);
+        }
+
+        function searchFilm() {
+            let keyword = prompt("Nhập tên phim hoặc đạo diễn cần tìm:").toLowerCase();
+            let results = watchList.filter(f => f.title.toLowerCase().includes(keyword) || f.director.toLowerCase().includes(keyword));
+
+            if (results.length === 0) {
+                console.log("Không tìm thấy kết quả phù hợp.");
+            } else {
+                results.forEach(f => {
+                    console.log(`Phim tìm thấy: ${f.title} - Đạo diễn: ${f.director}, Thể loại: ${f.genre}, Năm: ${f.year}, Rating: ${f.rating}/10`);
+                });
+            }
+        }
+
+        function filterByGenre() {
+            let genre = prompt("Nhập thể loại muốn lọc:").trim();
+            if (!validGenres.includes(genre)) {
+                console.error("Thể loại không hợp lệ!");
+                return;
+            }
+
+            let filtered = watchList.filter(f => f.genre === genre);
+            if (filtered.length === 0) {
+                console.log(`Hiện tại watchlist chưa có phim thể loại ${genre}.`);
+            } else {
+                console.table(filtered);
+            }
+        }
+
+        function averageRating() {
+            if (watchList.length === 0) return;
+            let total = watchList.reduce((sum, f) => sum + f.rating, 0);
+            let avg = (total / watchList.length).toFixed(1);
+            console.log(`Điểm trung bình watchlist: ${avg}/10 (số lượng phim: ${watchList.length}).`);
+        }
+
+        function sortByYear() {
+            let choice = prompt("Chọn kiểu sắp xếp: 1. Tăng dần | 2. Giảm dần");
+
+            let sorted = watchList.slice();
+
+            if (choice === "1") {
+                sorted.sort((a, b) => a.year - b.year);
+            } else if (choice === "2") {
+                sorted.sort((a, b) => b.year - a.year);
+            } else {
+                console.log("Lựa chọn không hợp lệ.");
+                return;
+            }
+            console.table(sorted);
+        }
+
+        function analyzeWatchlist() {
+            if (watchList.length === 0) return;
+
+            let classic = watchList.filter(f => f.year <= 2000);
+            let modern = watchList.filter(f => f.year > 2000);
+
+            let classicCount = classic.length;
+            let modernCount = modern.length;
+            let total = watchList.length;
+
+            let classicPercent = Math.round((classicCount / total) * 100);
+            let modernPercent = Math.round((modernCount / total) * 100);
+
+            console.log(`Phim cổ điển (≤ 2000): ${classicCount} phim (${classicPercent}%)`);
+            console.log(`Phim hiện đại (> 2000): ${modernCount} phim (${modernPercent}%)`);
+            console.log(`Tổng số phim trong watchlist: ${total}`);
+
+            if (total < 5) {
+                console.log("Watchlist còn ít phim quá! Hãy thêm nhiều hơn để phân tích xu hướng rõ ràng hơn nhé.");
+            } else if (classicPercent >= 60) {
+                console.log("Watchlist đang rất 'retro'! Gu phim kinh điển đỉnh cao, nhưng thử thêm vài bom tấn hiện đại để cập nhật xu hướng nhé.");
+            } else if (modernPercent >= 60) {
+                console.log("Watchlist siêu 'fresh'! Đang theo sát trend Hollywood, nhưng đừng bỏ lỡ những kiệt tác cổ điển như The Godfather hay Citizen Kane.");
+            } else {
+                console.log("Watchlist cân bằng hoàn hảo giữa cổ điển và hiện đại! Gu phim rất đa dạng và tinh tế.");
+            }
+        }
+
+        function menu() {
+            let choice;
+            do {
+                choice = prompt(`--- QUẢN LÝ WATCHLIST PHIM ---
+1. Thêm phim
+2. Xóa phim
+3. Hiển thị danh sách
+4. Cập nhật thông tin
+5. Tìm kiếm phim
+6. Lọc phim theo thể loại
+7. Tính điểm trung bình
+8. Sắp xếp theo năm
+9. Phân tích phong cách
+10. Thoát
+Nhập lựa chọn của bạn (1-10):`);
+
+                switch (choice) {
+                    case "1":
+                        addFilm();
+                        break;
+                    case "2":
+                        deleteFilm();
+                        break;
+                    case "3":
+                        displayWatchlist();
+                        break;
+                    case "4":
+                        updateFilm();
+                        break;
+                    case "5":
+                        searchFilm();
+                        break;
+                    case "6":
+                        filterByGenre();
+                        break;
+                    case "7":
+                        averageRating();
+                        break;
+                    case "8":
+                        sortByYear();
+                        break;
+                    case "9":
+                        analyzeWatchlist();
+                        break;
+                    case "10":
+                        alert("Thoát chương trình!");
+                        break;
+                    default:
+                        alert("Lựa chọn không hợp lệ!");
+                }
+            } while (choice !== "10" && choice !== null);
+        }
+
+        menu();
+    </script>
+</body>
+
+</html>
